@@ -7,14 +7,30 @@
           "type": "minecraft:any_of",
           "terms": [
             {
-              "type": "minecraft:reference",
-              "name": "karak_house:looking_at_seller"
+              "type": "minecraft:entity_properties",
+              "entity": "this",
+              "predicate": {
+                "minecraft:type_specific/player": {
+                  "looking_at": {
+                    "minecraft:entity_type": "minecraft:villager",
+                    "minecraft:nbt": "{Tags:[\"karak_seller\"]}"
+                  }
+                }
+              }
             },
             {
               "type": "minecraft:inverted",
               "term": {
-                "type": "minecraft:reference",
-                "name": "karak_house:looking_at_seller"
+                "type": "minecraft:entity_properties",
+                "entity": "this",
+                "predicate": {
+                  "minecraft:type_specific/player": {
+                    "looking_at": {
+                      "minecraft:entity_type": "minecraft:villager",
+                      "minecraft:nbt": "{Tags:[\"karak_seller\"]}"
+                    }
+                  }
+                }
               }
             }
           ]

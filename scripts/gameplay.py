@@ -29,18 +29,21 @@ def write_gameplay(write):
         'data merge entity @s {CustomName:"Karak Seller"}\n')
     # Kept as a reusable broad predicate; selection below uses the narrower
     # temporary target tag so a closer seller cannot steal the clicked one's cup.
-    for name, tag in [('looking_at_seller', 'karak_seller'), ('looking_at_target', 'karak_target')]:
-        write(f'data/karak_house/predicate/{name}.json', {
+    def looking_at(tag):
+        return {
             'type':'minecraft:entity_properties','entity':'this',
             'predicate':{'minecraft:type_specific/player':{'looking_at':{
-                'minecraft:entity_type':'minecraft:villager','minecraft:nbt':f'{{Tags:["{tag}"]}}'}}}})
+                'minecraft:entity_type':'minecraft:villager','minecraft:nbt':f'{{Tags:["{tag}"]}}'}}}}
+    seller = looking_at('karak_seller')
+    write('data/karak_house/predicate/looking_at_seller.json', seller)
+    write('data/karak_house/predicate/looking_at_target.json', looking_at('karak_target'))
     # The NBT reference also activates this pinned engine's lazy entity-NBT views.
     write('data/karak_house/advancement/entity_context.json', {'criteria':{'context':{'trigger':'minecraft:impossible','conditions':{'player':[{'type':'minecraft:entity_properties','entity':'this','predicate':{'minecraft:nbt':'{Tags:["karak_seller"]}'}}]}}}})
     # This tautology always ticks, including when looking away, so old talk
-    # events are cleared. The reference also opts this trigger into the engine's
-    # lazy looking-at context; removing it breaks the reward-time predicate.
+    # events are cleared. Keep the looking-at check inline so the engine
+    # prepares the reward's camera context without resolving a named reference.
     write('data/karak_house/advancement/player_tick.json', {
-        'criteria':{'tick':{'trigger':'minecraft:tick','conditions':{'player':{'type':'minecraft:any_of','terms':[{'type':'minecraft:reference','name':'karak_house:looking_at_seller'},{'type':'minecraft:inverted','term':{'type':'minecraft:reference','name':'karak_house:looking_at_seller'}}]}}}},
+        'criteria':{'tick':{'trigger':'minecraft:tick','conditions':{'player':{'type':'minecraft:any_of','terms':[seller,{'type':'minecraft:inverted','term':seller}]}}}},
         'rewards':{'function':'karak_house:player_tick'}})
     write('data/karak_house/function/player_tick.mcfunction',
         'execute if score @s karak_talk matches 1.. if predicate karak_house:looking_at_seller run function karak_house:interact\n'
