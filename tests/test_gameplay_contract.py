@@ -16,6 +16,10 @@ class GameplayContractTests(unittest.TestCase):
     def test_player_context_polling_is_repeatable_and_clears_unmatched_events(self):
         adv=self.files['data/karak_house/advancement/player_tick.json']
         self.assertEqual('minecraft:tick',adv['criteria']['tick']['trigger'])
+        seller=self.files['data/karak_house/predicate/looking_at_seller.json']
+        self.assertEqual('minecraft:entity_properties',seller['type'])
+        self.assertEqual({'type':'minecraft:any_of','terms':[seller,{'type':'minecraft:inverted','term':seller}]},
+                         adv['criteria']['tick']['conditions']['player'])
         reward=adv['rewards']['function'].split(':')[1]
         source=self.files[f'data/karak_house/function/{reward}.mcfunction']
         self.assertIn('if score @s karak_talk matches 1..',source)
